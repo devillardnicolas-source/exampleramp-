@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAMP Payment STACK</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0c0c0e;
+            --card: #141418;
+            --border: #2a2a2f;
+            --text: #f0f0f2;
+            --dim: #9898a0;
+            --muted: #5a5a62;
+            --green: #00d4aa;
+            --green-dim: rgba(0, 212, 170, 0.12);
+            --purple: #7c6aff;
+            --blue: #4a9eff;
+            --orange: #ffa64d;
+            --pink: #ff6b9d;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'JetBrains Mono', monospace;
+            background: var(--bg);
+            color: var(--text);
+            padding: 32px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 28px;
+        }
+
+        .logo {
+            font-size: 26px;
+            font-weight: 700;
+            color: var(--green);
+            letter-spacing: -1px;
+        }
+
+        .badge {
+            font-size: 9px;
+            padding: 4px 10px;
+            background: var(--green-dim);
+            color: var(--green);
+            border-radius: 4px;
+            border: 1px solid rgba(0, 212, 170, 0.25);
+        }
+
+        /* Stack */
+        .stack {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* Layer */
+        .layer {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 16px 20px;
+        }
+
+        .layer-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .layer-tag {
+            font-size: 8px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .layer-tag.front { background: var(--green); color: var(--bg); }
+        .layer-tag.backbone { background: var(--purple); color: white; }
+        .layer-tag.back { background: var(--orange); color: var(--bg); }
+
+        .layer-title {
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--dim);
+        }
+
+        /* FRONT - Product flows */
+        .product-flows {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .flow-card {
+            background: var(--bg);
+            border-radius: 8px;
+            padding: 12px;
+            border: 1px solid var(--border);
+            position: relative;
+        }
+
+        .flow-card::after {
+            content: "";
+            position: absolute;
+            bottom: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 1px;
+            height: 12px;
+            background: linear-gradient(to bottom, var(--border), transparent);
+        }
+
+        .flow-product {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--green);
+            margin-bottom: 6px;
+        }
+
+        .flow-path {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+
+        .flow-node {
+            font-size: 8px;
+            padding: 2px 6px;
+            border-radius: 3px;
+            background: var(--card);
+            color: var(--dim);
+        }
+
+        .flow-node.infra {
+            background: var(--purple);
+            color: white;
+        }
+
+        .flow-node.bank {
+            background: var(--blue);
+            color: white;
+        }
+
+        .flow-node.network {
+            background: #1a1f71;
+            color: white;
+        }
+
+        .flow-arrow {
+            font-size: 8px;
+            color: var(--muted);
+        }
+
+        /* BACKBONE - 4 columns */
+        .backbone-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .backbone-col {
+            background: var(--bg);
+            border-radius: 8px;
+            padding: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .col-icon {
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .col-title {
+            font-size: 9px;
+            font-weight: 600;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 10px;
+        }
+
+        .rail {
+            margin-bottom: 8px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .rail:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+
+        .rail-label {
+            font-size: 8px;
+            color: var(--muted);
+            margin-bottom: 4px;
+        }
+
+        .rail-value {
+            font-size: 10px;
+            color: var(--text);
+            font-weight: 500;
+        }
+
+        .rail-value.highlight {
+            color: var(--green);
+        }
+
+        .rail-sub {
+            font-size: 8px;
+            color: var(--dim);
+            margin-top: 2px;
+        }
+
+        /* BACK-OFFICE */
+        .backoffice-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .backoffice-item {
+            font-size: 9px;
+            padding: 6px 10px;
+            background: var(--bg);
+            border-radius: 6px;
+            color: var(--dim);
+            border: 1px solid var(--border);
+        }
+
+        .backoffice-item span {
+            color: var(--orange);
+        }
+
+        /* Footer */
+        footer {
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .legend {
+            display: flex;
+            gap: 16px;
+            font-size: 8px;
+            color: var(--muted);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .legend-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+        }
+
+        .legend-dot.confirmed { background: var(--green); }
+        .legend-dot.internal { background: var(--orange); }
+        .legend-dot.unknown { background: var(--muted); }
+
+        .source {
+            font-size: 8px;
+            color: var(--muted);
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .product-flows, .backbone-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 550px) {
+            body { padding: 16px; }
+            .product-flows, .backbone-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">RAMP</div>
+            <span class="badge">PAYMENT STACK • DEC 2024</span>
+        </header>
+
+        <div class="stack">
+            <!-- FRONT - Product Flows -->
+            <div class="layer">
+                <div class="layer-header">
+                    <span class="layer-tag front">FRONT</span>
+                    <span class="layer-title">Products</span>
+                </div>
+                <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border);">
+                    <span style="font-size: 9px; padding: 4px 8px; background: var(--bg); border-radius: 4px; color: var(--dim); border: 1px solid var(--border);">Expense Management</span>
+                    <span style="font-size: 9px; padding: 4px 8px; background: var(--bg); border-radius: 4px; color: var(--dim); border: 1px solid var(--border);">Procurement</span>
+                    <span style="font-size: 9px; padding: 4px 8px; background: var(--bg); border-radius: 4px; color: var(--dim); border: 1px solid var(--border);">Vendor Management</span>
+                    <span style="font-size: 9px; padding: 4px 8px; background: var(--bg); border-radius: 4px; color: var(--dim); border: 1px solid var(--border);">Accounting Sync</span>
+                    <span style="font-size: 9px; padding: 4px 8px; background: var(--bg); border-radius: 4px; color: var(--dim); border: 1px solid var(--border);">Multi-Entity</span>
+                    <span style="font-size: 9px; padding: 4px 8px; background: var(--bg); border-radius: 4px; color: var(--dim); border: 1px solid var(--border);">Reporting</span>
+                </div>
+                <div style="font-size: 9px; color: var(--muted); margin-bottom: 10px; font-weight: 500;">Payment Products → Infrastructure</div>
+                <div class="product-flows">
+                    <div class="flow-card">
+                        <div class="flow-product">Corporate Cards</div>
+                        <div class="flow-path">
+                            <span class="flow-node infra">Stripe</span>
+                            <span class="flow-arrow">→</span>
+                            <span class="flow-node bank">Celtic/Sutton</span>
+                            <span class="flow-arrow">→</span>
+                            <span class="flow-node network">Visa</span>
+                        </div>
+                    </div>
+                    <div class="flow-card">
+                        <div class="flow-product">Bill Pay</div>
+                        <div class="flow-path">
+                            <span class="flow-node infra">Increase</span>
+                            <span class="flow-arrow">→</span>
+                            <span class="flow-node">ACH / Wire / RTP</span>
+                        </div>
+                    </div>
+                    <div class="flow-card">
+                        <div class="flow-product">Ramp Flex</div>
+                        <div class="flow-path">
+                            <span class="flow-node bank">Lead Bank</span>
+                            <span class="flow-arrow">+</span>
+                            <span class="flow-node" style="background: var(--orange); color: var(--bg);">Ramp Fin Corp</span>
+                        </div>
+                    </div>
+                    <div class="flow-card">
+                        <div class="flow-product">Global Cards</div>
+                        <div class="flow-path">
+                            <span class="flow-node infra">Bridge</span>
+                            <span class="flow-arrow">→</span>
+                            <span class="flow-node">USDC wallet</span>
+                            <span class="flow-arrow">→</span>
+                            <span class="flow-node network">Visa</span>
+                        </div>
+                        <div style="font-size: 7px; color: var(--muted); margin-top: 4px;">LatAm/EMEA • local currency → stablecoin → spend</div>
+                    </div>
+                    <div class="flow-card">
+                        <div class="flow-product">Reimbursements</div>
+                        <div class="flow-path">
+                            <span class="flow-node infra">Increase</span>
+                            <span class="flow-arrow">→</span>
+                            <span class="flow-node">ACH / Intl Wire</span>
+                        </div>
+                    </div>
+                    <div class="flow-card">
+                        <div class="flow-product">Treasury</div>
+                        <div class="flow-path">
+                            <span class="flow-node bank">First Internet Bank</span>
+                            <span class="flow-arrow">+</span>
+                            <span class="flow-node infra">Apex</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BACKBONE -->
+            <div class="layer">
+                <div class="layer-header">
+                    <span class="layer-tag backbone">BACKBONE</span>
+                    <span class="layer-title">Infrastructure Partners</span>
+                </div>
+                <div class="backbone-grid">
+                    <!-- Payment Rails -->
+                    <div class="backbone-col">
+                        <div class="col-icon">🚂</div>
+                        <div class="col-title">Payment Rails</div>
+                        <div class="rail">
+                            <div class="rail-label">Card Issuing</div>
+                            <div class="rail-value highlight">Stripe Issuing</div>
+                            <div class="rail-sub">→ Celtic Bank (Corp) / Sutton Bank (Comm)</div>
+                        </div>
+                        <div class="rail">
+                            <div class="rail-label">Money Movement</div>
+                            <div class="rail-value highlight">Increase</div>
+                            <div class="rail-sub">Direct Fed access • Same-day ACH</div>
+                        </div>
+                        <div class="rail">
+                            <div class="rail-label">Stablecoin</div>
+                            <div class="rail-value highlight">Bridge (Stripe)</div>
+                            <div class="rail-sub">USDC • Multi-country issuance</div>
+                        </div>
+                        <div class="rail">
+                            <div class="rail-label">Intl Wires</div>
+                            <div class="rail-value" style="color: var(--muted);">Unknown</div>
+                            <div class="rail-sub">185 countries • $20 SWIFT fee</div>
+                        </div>
+                    </div>
+
+                    <!-- Credit -->
+                    <div class="backbone-col">
+                        <div class="col-icon">💰</div>
+                        <div class="col-title">Credit</div>
+                        <div class="rail">
+                            <div class="rail-label">Card Facility</div>
+                            <div class="rail-value highlight">Goldman Sachs</div>
+                            <div class="rail-sub">$700M+ committed debt</div>
+                        </div>
+                        <div class="rail">
+                            <div class="rail-label">Facility Mgmt</div>
+                            <div class="rail-value highlight">Finley</div>
+                            <div class="rail-sub">Draws, covenants, reporting</div>
+                        </div>
+                        <div class="rail">
+                            <div class="rail-label">Working Capital</div>
+                            <div class="rail-value highlight">Lead Bank</div>
+                            <div class="rail-sub">Ramp Flex loans • 30/60/90d</div>
+                        </div>
+                        <div class="rail">
+                            <div class="rail-label">Underwriting</div>
+                            <div class="rail-value" style="color: var(--orange);">Internal</div>
+                            <div class="rail-sub">Ex-Apple Card / Affirm / Goldman</div>
+                        </div>
+                    </div>
+
+                    <!-- Compliance -->
+                    <div class="backbone-col">
+                        <div class="col-icon">🔐</div>
+                        <div class="col-title">Compliance</div>
+                        <div class="rail">
+                            <div class="rail-label">KYC / KYB</div>
+                            <div class="rail-value highlight">Alloy</div>
+                        </div>
+                        <div class="rail">
+                            <div class="rail-label">AML / Fraud</div>
+                            <div class="rail-value highlight">Sardine</div>
+                        </div>
+                        <div class="rail">
+                            <div class="rail-label">Disputes</div>
+                            <div class="rail-value highlight">Stripe ↔ Visa</div>
+                            <div class="rail-sub">Issuer manages chargebacks</div>
+                        </div>
+                    </div>
+
+                    <!-- Treasury -->
+                    <div class="backbone-col">
+                        <div class="col-icon">🏦</div>
+                        <div class="col-title">Treasury</div>
+                        <div class="rail">
+                            <div class="rail-label">Deposit Accounts</div>
+                            <div class="rail-value highlight">First Internet Bank</div>
+                            <div class="rail-sub">2.5% APY • FDIC insured</div>
+                        </div>
+                        <div class="rail">
+                            <div class="rail-label">Extended FDIC</div>
+                            <div class="rail-value highlight">IntraFi Network</div>
+                            <div class="rail-sub">Multi-million coverage</div>
+                        </div>
+                        <div class="rail">
+                            <div class="rail-label">Investments</div>
+                            <div class="rail-value highlight">Apex Clearing</div>
+                            <div class="rail-sub">4.4% yield • Invesco FUGXX</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BACK-OFFICE -->
+            <div class="layer">
+                <div class="layer-header">
+                    <span class="layer-tag back">BACK-OFFICE</span>
+                    <span class="layer-title">Ramp Operations</span>
+                </div>
+                <div class="backoffice-row">
+                    <div class="backoffice-item">Compliance Ops <span>→ Alloy/Sardine</span></div>
+                    <div class="backoffice-item">Credit Ops <span>→ Goldman/Finley</span></div>
+                    <div class="backoffice-item">AI/ML <span>→ Categorization, OCR</span></div>
+                    <div class="backoffice-item">Data Platform <span>→ 30+ ERPs, HRIS</span></div>
+                    <div class="backoffice-item">Risk Team <span>→ Underwriting models</span></div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <div class="legend">
+                <div class="legend-item">
+                    <span class="legend-dot confirmed"></span>
+                    12 confirmed
+                </div>
+                <div class="legend-item">
+                    <span class="legend-dot internal"></span>
+                    6 internal
+                </div>
+                <div class="legend-item">
+                    <span class="legend-dot unknown"></span>
+                    1 unknown
+                </div>
+            </div>
+            <div class="source">Sources: ramp.com, increase.com, stripe.com, finleycms.com, legal disclosures</div>
+        </footer>
+    </div>
+</body>
+</html>
